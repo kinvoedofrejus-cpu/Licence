@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>License Manager — Les Logiciels Easy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue-900:#0E3A66;
+    --blue-700:#145DA0;
+    --blue-500:#1E7FCB;
+    --green-600:#2E8B4F;
+    --green-500:#3DAE5D;
+    --bg:#F4F8FB;
+    --surface:#FFFFFF;
+    --border:#E2E9F0;
+    --text:#152238;
+    --muted:#66758A;
+    --ok-bg:#E4F6EA; --ok-text:#1F8A44;
+    --warn-bg:#FDECE4; --warn-text:#C1552A;
+    --off-bg:#EDEFF3; --off-text:#6B7686;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;}
+  h1,h2,h3,.brand{font-family:'Sora',sans-serif;}
+  button,input,select{font-family:inherit;}
+  ::selection{background:#BFE3CB;}
+
+  .app{display:flex;min-height:100vh;}
+
+  .sidebar{
+    width:232px; flex-shrink:0; padding:28px 16px;
+    background:linear-gradient(180deg, var(--blue-900) 0%, var(--blue-700) 55%, var(--green-600) 100%);
+    display:flex; flex-direction:column; gap:4px; color:#fff;
+  }
+  .brand-block{padding:0 10px 26px 10px;}
+  .brand-eyebrow{font-size:11px;letter-spacing:.16em;color:#BFE0FF;margin-bottom:4px;font-weight:600;}
+  .brand{font-size:18px;font-weight:800;letter-spacing:-.01em;}
+  .brand small{display:block;font-family:'Inter';font-weight:500;font-size:11px;color:#CFE7D9;margin-top:4px;letter-spacing:.02em;}
+
+  .navbtn{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;border:none;
+    background:transparent;color:#DCEAFB;font-size:14px;font-weight:600;text-align:left;
+  }
+  .navbtn.active{background:rgba(255,255,255,0.16);color:#fff;}
+  .navbtn svg{flex-shrink:0;}
+  .sync{margin-top:auto;padding:12px 10px 0;font-size:11px;color:#CFE7D9;font-family:'IBM Plex Mono',monospace;}
+
+  .main{flex:1;padding:34px 42px;max-width:1120px;}
+
+  .section-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px;}
+  .section-header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em;color:var(--blue-900);}
+  .section-header p{font-size:13px;color:var(--muted);margin:6px 0 0;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.15em;color:var(--green-600);margin-bottom:6px;font-weight:600;}
+
+  .btn-primary{
+    display:flex;align-items:center;gap:6px;border:none;border-radius:9px;padding:10px 16px;font-size:13.5px;font-weight:700;
+    background:linear-gradient(90deg, var(--blue-700), var(--green-600)); color:#fff;
+  }
+  .btn-primary:disabled{background:#DDE3EA;color:#9AA6B4;}
+  .btn-primary svg{flex-shrink:0;}
+
+  .card{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:18px 20px;box-shadow:0 1px 2px rgba(20,60,100,0.03);}
+
+  .grid-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:30px;}
+  .stat-label{font-size:12px;color:var(--muted);margin-bottom:8px;}
+  .stat-value{font-size:26px;font-weight:800;font-family:'Sora',sans-serif;color:var(--blue-900);}
+
+  .empty{border:1.5px dashed var(--border);border-radius:12px;padding:40px 24px;text-align:center;color:var(--muted);font-size:13.5px;background:#fbfdfe;}
+
+  .software-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(220px,1fr));gap:14px;}
+  .sw-code{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--green-600);margin-top:4px;font-weight:600;}
+  .sw-count{margin-top:14px;font-size:12px;color:var(--muted);}
+  .icon-del{background:none;border:none;color:#B7C0CC;padding:4px;}
+
+  .lic-filter select{background:#fff;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:18px;}
+
+  .lic-row{
+    position:relative;border:1px solid var(--border);border-radius:11px;padding:15px 18px;background:var(--surface);
+    display:flex;align-items:center;gap:18px;margin-bottom:10px;border-left:4px solid var(--green-500);
+  }
+  .lic-sw{font-size:13px;font-weight:700;color:var(--blue-900);min-width:150px;}
+  .lic-client{font-size:12px;color:var(--muted);margin-top:2px;}
+  .lic-key{
+    display:flex;align-items:center;gap:6px;background:#F1F6FB;border:1px dashed #C7D6E5;border-radius:6px;
+    padding:6px 10px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--blue-900);
+  }
+  .lic-meta{font-size:12px;color:var(--muted);}
+  .badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;}
+  .badge-active{background:var(--ok-bg);color:var(--ok-text);}
+  .badge-expired{background:var(--warn-bg);color:var(--warn-text);}
+  .badge-disabled{background:var(--off-bg);color:var(--off-text);}
+  .icon-btn{background:#F1F6FB;border:1px solid #DCE7F1;border-radius:6px;padding:7px;color:var(--blue-700);display:flex;}
+
+  .client-row{display:flex;align-items:center;gap:16px;border:1px solid var(--border);border-radius:11px;padding:14px 18px;background:var(--surface);margin-bottom:8px;}
+  .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--blue-500),var(--green-500));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;}
+
+  .rev-bar-track{height:6px;background:#EAF1F7;border-radius:3px;overflow:hidden;}
+  .rev-bar-fill{height:100%;background:linear-gradient(90deg,var(--blue-500),var(--green-500));border-radius:3px;}
+
+  .modal-overlay{position:fixed;inset:0;background:rgba(14,58,102,0.35);display:none;align-items:center;justify-content:center;z-index:50;}
+  .modal-overlay.show{display:flex;}
+  .modal{background:#fff;border:1px solid var(--border);border-radius:14px;padding:26px;width:380px;max-width:90vw;box-shadow:0 20px 50px rgba(14,58,102,0.18);}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+  .modal-head h3{font-size:16px;font-weight:700;margin:0;color:var(--blue-900);}
+  .modal-close{background:none;border:none;color:var(--muted);}
+  label.field{font-size:12px;color:var(--muted);margin-bottom:6px;display:block;}
+  .field-input{width:100%;background:#F7FAFC;border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:13.5px;margin-bottom:14px;}
+  .modal-submit{width:100%;border:none;border-radius:8px;padding:10px 0;font-size:14px;font-weight:700;background:linear-gradient(90deg,var(--blue-700),var(--green-600));color:#fff;}
+  .modal-submit:disabled{background:#DDE3EA;color:#9AA6B4;}
+
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="brand-block">
+      <div class="brand-eyebrow">KINVOS GROUP</div>
+      <div class="brand">License Manager<small>Les Logiciels Easy</small></div>
+    </div>
+    <button class="navbtn active" data-tab="dashboard">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      Tableau de bord
+    </button>
+    <button class="navbtn" data-tab="software">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      Logiciels
+    </button>
+    <button class="navbtn" data-tab="licenses">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3L22 7l-3-3"/></svg>
+      Licences
+    </button>
+    <button class="navbtn" data-tab="clients">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Clients
+    </button>
+    <button class="navbtn" onclick="openModal('modalSettings')" style="margin-top:auto">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Serveur
+    </button>
+    <div class="sync" id="syncStatus">● synchronisé</div>
+  </div>
+
+  <div class="main">
+    <div class="tab-panel active" id="tab-dashboard"></div>
+    <div class="tab-panel" id="tab-software"></div>
+    <div class="tab-panel" id="tab-licenses"></div>
+    <div class="tab-panel" id="tab-clients"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalSoftware">
+  <div class="modal">
+    <div class="modal-head"><h3>Ajouter un logiciel</h3><button class="modal-close" onclick="closeModal('modalSoftware')">✕</button></div>
+    <label class="field">Nom du logiciel</label>
+    <input class="field-input" id="swName" placeholder="Ex : EasyLaundry" />
+    <label class="field">Code (préfixe des clés, ex : EL)</label>
+    <input class="field-input" id="swCode" placeholder="Ex : EL" maxlength="6" />
+    <button class="modal-submit" id="swSubmit" onclick="submitSoftware()">Ajouter</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalLicense">
+  <div class="modal">
+    <div class="modal-head"><h3>Générer une licence</h3><button class="modal-close" onclick="closeModal('modalLicense')">✕</button></div>
+    <label class="field">Logiciel</label>
+    <select class="field-input" id="licSoftware"></select>
+    <label class="field">Nom du client</label>
+    <input class="field-input" id="licClientName" placeholder="Ex : Amadou Diallo" />
+    <label class="field">Email du client</label>
+    <input class="field-input" id="licClientEmail" placeholder="client@email.com" />
+    <label class="field">Type d'abonnement</label>
+    <select class="field-input" id="licType" onchange="toggleDureeJours()">
+      <option value="mensuel">Mensuel</option>
+      <option value="annuel">Annuel</option>
+      <option value="jours">Durée personnalisée (en jours)</option>
+      <option value="vie">Licence à vie</option>
+    </select>
+    <div id="champDureeJours" style="display:none">
+      <label class="field">Nombre de jours</label>
+      <input class="field-input" id="licDureeJours" type="number" min="1" value="30" />
+    </div>
+    <label class="field">Appareils autorisés</label>
+    <input class="field-input" id="licDevices" type="number" min="1" value="1" />
+    <label class="field">Prix (€)</label>
+    <input class="field-input" id="licPrice" type="number" min="0" value="0" />
+    <button class="modal-submit" onclick="submitLicense()">Générer la clé</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalSettings">
+  <div class="modal">
+    <div class="modal-head"><h3>Connexion au serveur</h3><button class="modal-close" onclick="closeModal('modalSettings')">✕</button></div>
+    <label class="field">URL du serveur (Worker Cloudflare)</label>
+    <input class="field-input" id="apiBaseInput" placeholder="https://licencemanager.ficheprobot.workers.dev" />
+    <label class="field">Clé admin (ADMIN_API_KEY)</label>
+    <input class="field-input" id="adminKeyInput" type="password" placeholder="Votre clé secrète" />
+    <button class="modal-submit" onclick="saveSettings()">Enregistrer et connecter</button>
+  </div>
+</div>
+
+<script>
+let API_BASE = localStorage.getItem("kinvos-api-base") || "https://licencemanager.ficheprobot.workers.dev";
+let ADMIN_KEY = localStorage.getItem("kinvos-admin-key") || "";
+let data = { software: [], licenses: [], clients: [] };
+let currentTab = "dashboard";
+let filterSoftware = "all";
+
+function saveSettings(){
+  const base = document.getElementById('apiBaseInput').value.trim().replace(/\/$/, "");
+  const key = document.getElementById('adminKeyInput').value.trim();
+  if(!base || !key) return;
+  API_BASE = base;
+  ADMIN_KEY = key;
+  localStorage.setItem("kinvos-api-base", API_BASE);
+  localStorage.setItem("kinvos-admin-key", ADMIN_KEY);
+  closeModal('modalSettings');
+  loadData();
+}
+
+async function apiFetch(path, options = {}){
+  const res = await fetch(API_BASE + path, {
+    ...options,
+    headers: { "Content-Type": "application/json", "x-admin-key": ADMIN_KEY, ...(options.headers||{}) }
+  });
+  if(res.status === 401) throw new Error("UNAUTHORIZED");
+  if(res.status === 204) return null;
+  return res.json();
+}
+
+function uid(){ return Math.random().toString(36).slice(2,10).toUpperCase(); }
+
+function genLicenseKey(code){
+  const seg = () => uid().slice(0,4);
+  return `${code}-${seg()}-${seg()}-${seg()}`;
+}
+
+function addDuration(dateStr, type){
+  const d = new Date(dateStr);
+  if(type === "mensuel"){ d.setMonth(d.getMonth()+1); return d.toISOString(); }
+  if(type === "annuel"){ d.setFullYear(d.getFullYear()+1); return d.toISOString(); }
+  return null;
+}
+
+function statusOf(lic){
+  if(lic.status === "disabled") return "disabled";
+  if(lic.expiration && new Date(lic.expiration) < new Date()) return "expired";
+  return "active";
+}
+
+const STATUS_LABEL = { active:"Active", expired:"Expirée", disabled:"Désactivée" };
+const TYPE_LABEL = { mensuel:"Mensuel", annuel:"Annuel", vie:"À vie", jours:"Durée personnalisée" };
+
+async function loadData(){
+  if(!API_BASE || !ADMIN_KEY){
+    document.getElementById('apiBaseInput').value = API_BASE;
+    openModal('modalSettings');
+    return;
+  }
+  try{
+    const [software, licenses, clients] = await Promise.all([
+      apiFetch("/api/admin/software"),
+      apiFetch("/api/admin/licenses"),
+      apiFetch("/api/admin/clients"),
+    ]);
+    const clientById = Object.fromEntries((clients||[]).map(c => [c.id, c]));
+    data.software = (software||[]).map(s => ({ id:s.id, name:s.name, code:s.code, createdAt:s.created_at }));
+    data.licenses = (licenses||[]).map(l => ({
+      id:l.id, softwareId:l.software_id, key:l.license_key, type:l.type, price:l.price,
+      maxDevices:l.max_devices, status:l.status, createdAt:l.created_at, expiration:l.expiration,
+      clientName: l.client_id && clientById[l.client_id] ? clientById[l.client_id].name : "",
+      clientEmail: l.client_id && clientById[l.client_id] ? clientById[l.client_id].email : "",
+    }));
+    data.clients = (clients||[]).map(c => ({ id:c.id, name:c.name, email:c.email, createdAt:c.created_at }));
+    document.getElementById('syncStatus').textContent = "● connecté";
+  }catch(e){
+    document.getElementById('syncStatus').textContent = e.message === "UNAUTHORIZED" ? "⚠ clé admin invalide" : "⚠ serveur injoignable";
+    if(e.message === "UNAUTHORIZED"){
+      document.getElementById('apiBaseInput').value = API_BASE;
+      openModal('modalSettings');
+    }
+  }
+  renderAll();
+}
+
+function switchTab(tab){
+  currentTab = tab;
+  document.querySelectorAll('.navbtn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  renderAll();
+}
+document.querySelectorAll('.navbtn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+
+async function submitSoftware(){
+  const name = document.getElementById('swName').value.trim();
+  const code = document.getElementById('swCode').value.trim().toUpperCase();
+  if(!name || !code) return;
+  try{
+    await apiFetch("/api/admin/software", { method:"POST", body: JSON.stringify({ name, code }) });
+    document.getElementById('swName').value = "";
+    document.getElementById('swCode').value = "";
+    closeModal('modalSoftware');
+    await loadData();
+  }catch(e){ alert("Erreur : impossible d'ajouter le logiciel."); }
+}
+
+function openLicenseModal(){
+  const sel = document.getElementById('licSoftware');
+  sel.innerHTML = data.software.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+  toggleDureeJours();
+  openModal('modalLicense');
+}
+
+function toggleDureeJours(){
+  const type = document.getElementById('licType').value;
+  document.getElementById('champDureeJours').style.display = type === "jours" ? "block" : "none";
+}
+
+async function submitLicense(){
+  const softwareId = document.getElementById('licSoftware').value;
+  const clientName = document.getElementById('licClientName').value.trim();
+  const clientEmail = document.getElementById('licClientEmail').value.trim();
+  const type = document.getElementById('licType').value;
+  const durationDays = type === "jours" ? Number(document.getElementById('licDureeJours').value) || 30 : null;
+  const maxDevices = Number(document.getElementById('licDevices').value) || 1;
+  const price = Number(document.getElementById('licPrice').value) || 0;
+  if(!softwareId) return;
+  try{
+    await apiFetch("/api/admin/licenses", {
+      method:"POST",
+      body: JSON.stringify({ software_id: softwareId, client_name: clientName, client_email: clientEmail, type, max_devices: maxDevices, price, duration_days: durationDays })
+    });
+    document.getElementById('licClientName').value = "";
+    document.getElementById('licClientEmail').value = "";
+    document.getElementById('licPrice').value = "0";
+    closeModal('modalLicense');
+    await loadData();
+  }catch(e){ alert("Erreur : impossible de générer la licence."); }
+}
+
+async function toggleDisable(id){
+  try{ await apiFetch(`/api/admin/licenses/${id}/toggle`, { method:"POST" }); await loadData(); }
+  catch(e){ alert("Erreur lors du changement de statut."); }
+}
+async function renewLicense(id){
+  try{ await apiFetch(`/api/admin/licenses/${id}/renew`, { method:"POST" }); await loadData(); }
+  catch(e){ alert("Erreur lors du renouvellement."); }
+}
+async function deleteLicense(id){
+  if(!confirm("Supprimer définitivement cette licence ?")) return;
+  try{ await apiFetch(`/api/admin/licenses/${id}`, { method:"DELETE" }); await loadData(); }
+  catch(e){ alert("Erreur lors de la suppression."); }
+}
+async function deleteSoftware(id){
+  if(!confirm("Supprimer ce logiciel et toutes ses licences ?")) return;
+  try{ await apiFetch(`/api/admin/software/${id}`, { method:"DELETE" }); await loadData(); }
+  catch(e){ alert("Erreur lors de la suppression."); }
+}
+async function copyKey(key){
+  let copie = false;
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(key);
+      copie = true;
+    }
+  }catch(e){ copie = false; }
+  if(!copie){
+    try{
+      const zoneTemp = document.createElement("textarea");
+      zoneTemp.value = key;
+      zoneTemp.style.position = "fixed";
+      zoneTemp.style.opacity = "0";
+      document.body.appendChild(zoneTemp);
+      zoneTemp.focus();
+      zoneTemp.select();
+      copie = document.execCommand("copy");
+      document.body.removeChild(zoneTemp);
+    }catch(e){ copie = false; }
+  }
+  const el = document.getElementById('copy-'+key);
+  if(el){ el.textContent = copie ? "✓" : "✕"; setTimeout(()=> el.textContent = "⧉", 1200); }
+}
+function setFilter(val){ filterSoftware = val; renderLicenses(); }
+
+function escapeHtml(str){
+  return String(str||"").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function renderAll(){
+  renderDashboard();
+  renderSoftware();
+  renderLicenses();
+  renderClients();
+}
+
+function renderDashboard(){
+  const el = document.getElementById('tab-dashboard');
+  const activeLicenses = data.licenses.filter(l => statusOf(l) === "active");
+  const revBySw = data.software.map(sw => ({
+    ...sw,
+    revenue: data.licenses.filter(l => l.softwareId === sw.id && l.status !== "disabled").reduce((s,l)=>s+(l.price||0),0)
+  }));
+  const totalRevenue = revBySw.reduce((s,r)=>s+r.revenue,0);
+  const maxRev = Math.max(...revBySw.map(r=>r.revenue), 1);
+
+  el.innerHTML = `
+    <div class="eyebrow">VUE D'ENSEMBLE</div>
+    <div class="section-header"><h1 style="margin-bottom:24px">Tableau de bord</h1></div>
+    <div class="grid-cards">
+      <div class="card"><div class="stat-label">Logiciels</div><div class="stat-value">${data.software.length}</div></div>
+      <div class="card"><div class="stat-label">Licences actives</div><div class="stat-value">${activeLicenses.length}</div></div>
+      <div class="card"><div class="stat-label">Clients</div><div class="stat-value">${data.clients.length}</div></div>
+      <div class="card"><div class="stat-label">Revenu total</div><div class="stat-value">${totalRevenue.toLocaleString('fr-FR')} €</div></div>
+    </div>
+    ${data.software.length > 0 ? `
+      <div style="font-size:14px;font-weight:700;margin-bottom:12px;color:var(--blue-900)">Revenu par logiciel</div>
+      <div>${revBySw.slice().sort((a,b)=>b.revenue-a.revenue).map(r => `
+        <div class="card" style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px">
+            <span style="font-weight:700">${escapeHtml(r.name)}</span>
+            <span style="font-family:'IBM Plex Mono',monospace;color:var(--green-600);font-weight:600">${r.revenue.toLocaleString('fr-FR')} €</span>
+          </div>
+          <div class="rev-bar-track"><div class="rev-bar-fill" style="width:${Math.round(r.revenue/maxRev*100)}%"></div></div>
+        </div>
+      `).join('')}</div>
+    ` : `<div class="empty">Ajoutez un logiciel puis générez votre première licence pour voir les statistiques apparaître ici.</div>`}
+  `;
+}
+
+function renderSoftware(){
+  const el = document.getElementById('tab-software');
+  el.innerHTML = `
+    <div class="section-header">
+      <div><h1>Logiciels</h1><p>Les produits pour lesquels vous émettez des licences</p></div>
+      <button class="btn-primary" onclick="openModal('modalSoftware')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        Ajouter un logiciel
+      </button>
+    </div>
+    ${data.software.length === 0 ? `<div class="empty">Aucun logiciel enregistré. Ajoutez votre premier produit pour commencer à générer des licences.</div>` : `
+      <div class="software-grid">
+        ${data.software.map(sw => {
+          const count = data.licenses.filter(l => l.softwareId === sw.id).length;
+          return `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                <div>
+                  <div style="font-size:15px;font-weight:700;color:var(--blue-900)">${escapeHtml(sw.name)}</div>
+                  <div class="sw-code">${escapeHtml(sw.code)}</div>
+                </div>
+                <button class="icon-del" onclick="deleteSoftware('${sw.id}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>
+                </button>
+              </div>
+              <div class="sw-count">${count} licence${count!==1?'s':''} émise${count!==1?'s':''}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `}
+  `;
+}
+
+function renderLicenses(){
+  const el = document.getElementById('tab-licenses');
+  const filtered = filterSoftware === "all" ? data.licenses : data.licenses.filter(l => l.softwareId === filterSoftware);
+  const sorted = filtered.slice().sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt));
+
+  el.innerHTML = `
+    <div class="section-header">
+      <div><h1>Licences</h1><p>Générez, renouvelez ou désactivez les licences de vos clients</p></div>
+      <button class="btn-primary" ${data.software.length===0?'disabled':''} onclick="openLicenseModal()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        Générer une licence
+      </button>
+    </div>
+    ${data.software.length > 0 ? `
+      <div class="lic-filter">
+        <select onchange="setFilter(this.value)">
+          <option value="all">Tous les logiciels</option>
+          ${data.software.map(s => `<option value="${s.id}" ${filterSoftware===s.id?'selected':''}>${escapeHtml(s.name)}</option>`).join('')}
+        </select>
+      </div>
+    ` : ''}
+    ${data.software.length === 0 ? `<div class="empty">Ajoutez d'abord un logiciel avant de générer des licences.</div>`
+      : sorted.length === 0 ? `<div class="empty">Aucune licence pour ce filtre.</div>`
+      : sorted.map(lic => {
+          const sw = data.software.find(s => s.id === lic.softwareId);
+          const st = statusOf(lic);
+          return `
+            <div class="lic-row">
+              <div class="lic-sw">${sw?escapeHtml(sw.name):'—'}<div class="lic-client">${escapeHtml(lic.clientName)||'Client non nommé'}</div></div>
+              <button class="lic-key" onclick="copyKey('${lic.key}')">${lic.key} <span id="copy-${lic.key}">⧉</span></button>
+              <div class="lic-meta" style="min-width:90px">${TYPE_LABEL[lic.type]}</div>
+              <div class="lic-meta" style="min-width:110px">Max ${lic.maxDevices} appareil${lic.maxDevices!==1?'s':''}</div>
+              <div class="lic-meta" style="min-width:150px">${lic.expiration ? 'Expire le '+new Date(lic.expiration).toLocaleDateString('fr-FR') : 'Sans expiration'}</div>
+              <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+                <span class="badge badge-${st}">${STATUS_LABEL[st]}</span>
+                <button class="icon-btn" title="Renouveler" onclick="renewLicense('${lic.id}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                </button>
+                <button class="icon-btn" title="Activer/Désactiver" onclick="toggleDisable('${lic.id}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><path d="M12 2v10"/></svg>
+                </button>
+                <button class="icon-btn" title="Supprimer" onclick="deleteLicense('${lic.id}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')
+    }
+  `;
+}
+
+function renderClients(){
+  const el = document.getElementById('tab-clients');
+  el.innerHTML = `
+    <div class="section-header"><div><h1>Clients</h1><p>Toutes les personnes utilisant vos logiciels</p></div></div>
+    ${data.clients.length === 0 ? `<div class="empty">Aucun client pour le moment. Les clients apparaissent ici automatiquement lorsque vous générez une licence à leur nom.</div>` : `
+      ${data.clients.map(c => {
+        const count = data.licenses.filter(l => l.clientEmail === c.email).length;
+        return `
+          <div class="client-row">
+            <div class="avatar">${(c.name||'?')[0].toUpperCase()}</div>
+            <div><div style="font-size:14px;font-weight:700">${escapeHtml(c.name)||'Sans nom'}</div><div style="font-size:12px;color:var(--muted)">${escapeHtml(c.email)}</div></div>
+            <div style="margin-left:auto;font-size:12px;color:var(--muted)">${count} licence${count!==1?'s':''}</div>
+          </div>
+        `;
+      }).join('')}
+    `}
+  `;
+}
+
+loadData();
+</script>
+</body>
+</html>
